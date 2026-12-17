@@ -1,3 +1,4 @@
+
 (function () {
   "use strict";
 
@@ -101,10 +102,20 @@
         documentos: [
           { archivo: "Presentacion U5.pdf", titulo: "Presentacion Unidad 5", tipo: "presentacion"},
           { archivo: "Examen U5.pdf", titulo: "Examen Unidad 5", tipo: "examen"},
-          { archivo: "Actividad 1 Unidad 5.pdf", titulo: "Caso de estudio", tipo: "actividad" },
+          {
+            archivo: "Actividad 1 Unidad 5.pdf",
+            titulo: "Caso de estudio",
+            tipo: "actividad",
+            url: "https://drive.google.com/file/d/1YpeF-W3cMyUwTiS2fLduKfUPgSLbjdsC/preview"
+          },
           { archivo: "Actividad 2 Unidad 5.pdf", titulo: "Diseño de sistema", tipo: "actividad" },
           { archivo: "Actividad 3 Unidad 5.pdf", titulo: "Auditoría", tipo: "actividad" },
-          { archivo: "Cronograma.pdf", titulo: "Administracion del tiempo", tipo: "actividad" },
+          {
+            archivo: "Cronograma.pdf",
+            titulo: "Administracion del tiempo",
+            tipo: "actividad",
+            url: "https://drive.google.com/file/d/1CjITwo_jbiqZnI4MS6yshnkH1TFviRh6/preview"
+          },
           { archivo: "Administracion del tiempo.pdf", titulo: "Cronograma", tipo: "actividad" },
         ]
       },
@@ -117,7 +128,12 @@
           { archivo: "Presentacion U6.pdf", titulo: "Presentacion Unidad 6", tipo: "presentacion"},
           { archivo: "Actividades Unidad 6.pdf", titulo: "Actividades", tipo: "actividad" },
           { archivo: "Proyecto integrador.pdf", titulo: "Proyecto integrador", tipo: "actividad" },
-          { archivo: "Proyecto integrador.mp4", titulo: "Video proyecto integrador", tipo: "actividad" },
+          {
+            archivo: "Proyecto integrador.mp4",
+            titulo: "Video proyecto integrador",
+            tipo: "actividad",
+            url: "https://drive.google.com/file/d/1blV4gA5015QffgPMTNjMs0RwdqNeaBeS/preview"
+          },
         ]
       }
     ]
@@ -138,7 +154,7 @@
   }
 
   function crearTarjeta(carpeta, doc) {
-    var url = ruta(carpeta, doc.archivo);
+    var url = doc.url || ruta(carpeta, doc.archivo);
     var tarjeta = crear("article", "tarjeta");
     var cabecera = crear("div", "tarjeta__cabecera");
     cabecera.appendChild(crear("h4", "tarjeta__titulo", doc.titulo));
@@ -148,9 +164,20 @@
     ver.type = "button";
     ver.setAttribute("aria-expanded", "false");
 
-    var descargar = crear("a", "boton boton--claro", "Descargar");
+    var descargar = crear(
+      "a",
+      "boton boton--claro",
+      doc.url ? "Abrir archivo" : "Descargar"
+    );
+
     descargar.href = url;
-    descargar.setAttribute("download", doc.archivo);
+
+    if (doc.url) {
+      descargar.target = "_blank";
+      descargar.rel = "noopener";
+    } else {
+      descargar.setAttribute("download", doc.archivo);
+    }
 
     acciones.appendChild(ver);
     acciones.appendChild(descargar);
@@ -168,21 +195,26 @@
         ver.setAttribute("aria-expanded", "false");
         return;
       }
+
       if (!visor.firstChild) {
         var marco = document.createElement("iframe");
         marco.src = url;
         marco.title = doc.titulo;
         visor.appendChild(marco);
+
         var nota = crear("p", "visor__nota");
         nota.appendChild(document.createTextNode("¿No se visualiza? "));
+
         var enlace = crear("a", "", "Abrir en una pestaña nueva");
         enlace.href = url;
         enlace.target = "_blank";
         enlace.rel = "noopener";
+
         nota.appendChild(enlace);
         nota.appendChild(document.createTextNode("."));
         visor.appendChild(nota);
       }
+
       visor.hidden = false;
       ver.textContent = "Ocultar documento";
       ver.setAttribute("aria-expanded", "true");
@@ -194,7 +226,9 @@
   function crearBloque(titulo, carpeta, docs) {
     var bloque = crear("div", "bloque");
     bloque.appendChild(crear("h3", "bloque__titulo", titulo));
-    docs.forEach(function (d) { bloque.appendChild(crearTarjeta(carpeta, d)); });
+    docs.forEach(function (d) {
+      bloque.appendChild(crearTarjeta(carpeta, d));
+    });
     return bloque;
   }
 
@@ -202,9 +236,11 @@
     var b = crear("div", "bloque");
     b.appendChild(crear("h3", "bloque__titulo", titulo));
     var tarjeta = crear("article", "tarjeta tarjeta__texto");
+
     [].concat(parrafos).forEach(function (p) {
       tarjeta.appendChild(crear("p", "", p));
     });
+
     b.appendChild(tarjeta);
     return b;
   }
@@ -214,7 +250,11 @@
     b.appendChild(crear("h3", "bloque__titulo", titulo));
     var tarjeta = crear("article", "tarjeta");
     var ul = crear("ul", "tarjeta__lista");
-    items.forEach(function (i) { ul.appendChild(crear("li", "", i)); });
+
+    items.forEach(function (i) {
+      ul.appendChild(crear("li", "", i));
+    });
+
     tarjeta.appendChild(ul);
     b.appendChild(tarjeta);
     return b;
@@ -233,10 +273,12 @@
     var b = crear("div", "bloque");
     b.appendChild(crear("h3", "bloque__titulo", titulo));
     var total = 0;
+
     filas.forEach(function (f) {
       total += f.valor;
       b.appendChild(filaCriterio(f.rubro, f.valor + "%"));
     });
+
     b.appendChild(filaCriterio("Total", total + "%"));
     return b;
   }
@@ -257,10 +299,18 @@
     if (u.criterios) cont.appendChild(bloqueCriterios("Criterios de evaluación", u.criterios));
 
     var docs = u.documentos || [];
-    var temario = docs.filter(function (d) { return d.tipo === "temario"; });
-    var presentacion = docs.filter(function (d) { return d.tipo === "presentacion"; });
-    var examen = docs.filter(function (d) { return d.tipo === "examen"});
-    var actividades = docs.filter(function (d) { return d.tipo === "actividad"; });
+    var temario = docs.filter(function (d) {
+      return d.tipo === "temario";
+    });
+    var presentacion = docs.filter(function (d) {
+      return d.tipo === "presentacion";
+    });
+    var examen = docs.filter(function (d) {
+      return d.tipo === "examen";
+    });
+    var actividades = docs.filter(function (d) {
+      return d.tipo === "actividad";
+    });
 
     if (temario.length) cont.appendChild(crearBloque("Temario", u.carpeta, temario));
     if (presentacion.length) cont.appendChild(crearBloque("Presentacion", u.carpeta, presentacion));
@@ -298,16 +348,26 @@
   function mostrar() {
     var id = decodeURIComponent(location.hash.replace("#", "")) || "portada";
     var destino = document.getElementById(id);
-    if (!destino || !destino.classList.contains("apartado")) id = "portada";
+
+    if (!destino || !destino.classList.contains("apartado")) {
+      id = "portada";
+    }
 
     document.querySelectorAll(".apartado").forEach(function (s) {
       s.classList.toggle("visible", s.id === id);
     });
+
     document.querySelectorAll("#menu a").forEach(function (a) {
       var activo = a.getAttribute("data-seccion") === id;
       a.classList.toggle("activo", activo);
-      if (activo) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+
+      if (activo) {
+        a.setAttribute("aria-current", "page");
+      } else {
+        a.removeAttribute("aria-current");
+      }
     });
+
     window.scrollTo(0, 0);
   }
 
